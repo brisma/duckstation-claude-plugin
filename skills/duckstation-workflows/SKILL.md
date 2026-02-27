@@ -10,9 +10,9 @@ Use this when you know the address of a variable and want to find the code respo
 
 1. `boot_game(path)` -- load the game disc
 2. Play until the relevant game state is reached
-3. `add_breakpoint(type="write", address=0x800XXXXX)` -- set a write watchpoint on the target address
+3. `breakpoint(action="add", type="write", address=0x800XXXXX)` -- set a write watchpoint on the target address
 4. `continue()` -- resume and trigger the write in-game
-5. System pauses when the breakpoint hits
+5. Poll `wait_for_pause()` until system pauses on breakpoint hit
 6. `read_registers()` -- check the `pc` register to find the writing instruction
 7. `disassemble(address=pc-8, count=10)` -- view surrounding code for context
 8. Cross-reference the PC address in a static analysis tool to understand the function
@@ -25,12 +25,12 @@ Use this to identify which code draws a specific UI element, sprite, or texture 
 
 1. `pause()` -- pause when the target element is visible on screen
 2. `dump_vram(path, format="png")` -- inspect the full VRAM to identify exact pixel coordinates
-3. `watch_vram_write(x, y, width, height)` -- set a VRAM watchpoint on that region
+3. `vram_watch(action="add", x=X, y=Y, width=W, height=H)` -- set a VRAM watchpoint on that region
 4. `continue()` -- resume and wait for the next frame to redraw the element
-5. System pauses when the watchpoint triggers
-6. `get_vram_watch_last_hit()` -- returns: the PC of the GPU command, the VRAM coordinates written, full GPR snapshot, and stack context
+5. Poll `wait_for_pause()` until the watchpoint triggers
+6. `vram_watch(action="last_hit")` -- returns: the PC of the GPU command, the VRAM coordinates written, full GPR snapshot, and stack context
 7. Look up the PC in static analysis to find the rendering function
-8. `remove_vram_watch(id)` -- clean up when done
+8. `vram_watch(action="remove", id=ID)` -- clean up when done
 
 **Tip:** If the watchpoint triggers on DMA (GPU linked-list transfer), the PC will point to the DMA kickoff code. Trace backwards through the ordering table to find what built the GPU primitive.
 
@@ -39,17 +39,17 @@ Use this to identify which code draws a specific UI element, sprite, or texture 
 Use this when you can see a value on screen (health, money, items) but do not know its RAM address.
 
 1. `pause()` at a known state (e.g. when the value is displayed as 100)
-2. `memory_scan_start(operator="equal", value=100, size="halfword")` -- initial scan finds all matching locations
+2. `memory_scan(action="start", operator="equal", value=100, size="halfword")` -- initial scan finds all matching locations
 3. `continue()` -- change the value in-game (e.g. take damage so health becomes 85)
 4. `pause()`
-5. `memory_scan_refine(operator="equal", value=85)` -- narrow down to addresses that changed from 100 to 85
+5. `memory_scan(action="refine", operator="equal", value=85)` -- narrow down to addresses that changed from 100 to 85
 6. Repeat steps 3-5 with different values until few candidates remain
-7. `memory_scan_results()` -- get the final list of matching addresses
+7. `memory_scan(action="results")` -- get the final list of matching addresses
 8. Verify: `read_memory(address=candidate, size=2)` -- confirm the value matches
-9. `add_breakpoint(type="write", address=candidate)` -- find the code that writes to it
-10. `memory_scan_reset()` -- clean up scan state
+9. `breakpoint(action="add", type="write", address=candidate)` -- find the code that writes to it
+10. `memory_scan(action="reset")` -- clean up scan state
 
-**Tip:** If the exact value is unknown, use `memory_scan_start(operator="any")` for the initial scan, then `memory_scan_refine(operator="decreased")` after the value drops.
+**Tip:** If the exact value is unknown, use `memory_scan(action="start", operator="any")` for the initial scan, then `memory_scan(action="refine", operator="decreased")` after the value drops.
 
 ## Workflow D: Compare RAM Before and After an Action
 
@@ -62,7 +62,7 @@ Use this to understand what a game action (menu selection, item use, battle acti
 5. `diff_memory()` -- compare current RAM with the snapshot
 6. Analyze the list of changed bytes: addresses, old values, new values (up to 500 changes reported)
 
-**Tip:** For actions that change many bytes (e.g. loading a new area), focus the snapshot on a specific region: `snapshot_memory(address=0x80100000, size=0x10000)`.
+**Tip:** For actions that change many bytes (e.g. loading a new area), focus the snapshot on a specific region: `snapshot_memory(address="0x80100000", size=0x10000)`.
 
 ## Workflow E: Verify ASM Patches at Runtime
 
@@ -75,7 +75,7 @@ Use this after building a patched disc image to confirm patches were applied cor
 5. Compare the hex bytes with the expected assembler output
 6. `disassemble(address=patch_address, count=M)` -- verify the instruction mnemonics are correct
 
-**Tip:** For overlays loaded from disc at runtime, you may need to advance to the game state that triggers the overlay load. Use `add_breakpoint(type="execute", address=overlay_entry)` to detect when the overlay is in RAM.
+**Tip:** For overlays loaded from disc at runtime, you may need to advance to the game state that triggers the overlay load. Use `breakpoint(action="add", type="execute", address=overlay_entry)` to detect when the overlay is in RAM.
 
 ## Workflow F: Automate UI Navigation
 
@@ -102,9 +102,9 @@ Use this to script repeatable UI interactions for testing menus, dialogs, or gam
 
 Use this to watch a memory location's value across gameplay without pausing.
 
-1. `add_memory_watch(address=0x800XXXXX, description="player HP", size="halfword")` -- add a named watch
+1. `memory_watch(action="add", address=0x800XXXXX, description="player HP", size="halfword")` -- add a named watch
 2. Play the game normally
-3. `list_memory_watches()` -- check current values at any time (game continues running)
-4. Optionally freeze the value: `add_memory_watch(address=0x800XXXXX, description="infinite HP", size="halfword", freeze=true)` -- the emulator writes the current value back every frame, preventing changes
+3. `memory_watch(action="list")` -- check current values at any time (game continues running)
+4. Optionally freeze the value: `memory_watch(action="add", address=0x800XXXXX, description="infinite HP", size="halfword", freeze=true)` -- the emulator writes the current value back every frame, preventing changes
 
-**Tip:** Memory watches persist across pause/continue cycles. Remove them when done with `remove_memory_watch(address)` to avoid unintended freezes.
+**Tip:** Memory watches persist across pause/continue cycles. Remove them when done with `memory_watch(action="remove", address=0x800XXXXX)` to avoid unintended freezes.

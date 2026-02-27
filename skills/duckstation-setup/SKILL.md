@@ -1,12 +1,12 @@
 ---
-description: "DuckStation MCP server setup: enabling the MCP server, HTTP transport configuration, connection troubleshooting. Use when setting up or troubleshooting DuckStation MCP connection."
+description: "DuckStation MCP server setup: enabling the MCP server, Streamable HTTP transport, connection troubleshooting. Use when setting up or troubleshooting DuckStation MCP connection."
 ---
 
 # DuckStation MCP Server Setup
 
 ## Overview
 
-DuckStation has a **built-in MCP server** — no external process or sidecar is needed. The emulator itself serves the MCP protocol over HTTP.
+DuckStation has a **built-in MCP server** -- no external process or sidecar is needed. The emulator itself serves the MCP protocol over Streamable HTTP (MCP Protocol Revision 2025-11-25).
 
 ## Enabling the MCP Server
 
@@ -28,16 +28,18 @@ The default port is **2346**.
 
 ## Transport
 
-- **Protocol:** Streamable HTTP (JSON-RPC 2.0)
-- **Endpoint:** `http://localhost:2346/mcp`
+- **Protocol:** Streamable HTTP (MCP 2025-11-25)
+- **Endpoint:** `POST http://localhost:2346/mcp` (JSON-RPC 2.0)
+- **SSE support:** Include `Accept: text/event-stream` header for SSE responses
+- **Session management:** Server returns `MCP-Session-Id` header on initialize; include it in all subsequent requests
 - **Max HTTP body:** 4 MB
 - **Max SSE clients:** 4
 
-The server starts automatically when DuckStation launches (if enabled). It does not require a game to be running — `get_status` works even with no game loaded and returns `state: "shutdown"`.
+The server starts automatically when DuckStation launches (if enabled). It does not require a game to be running -- `get_status` works even with no game loaded and returns `state: "shutdown"`.
 
 ## Thread Safety
 
-All MCP tool handlers run on the **core emulator thread**. This is single-threaded by design — tool calls are serialized and never race with each other or the emulation loop.
+All MCP tool handlers run on the **core emulator thread**. This is single-threaded by design -- tool calls are serialized and never race with each other or the emulation loop.
 
 ## Troubleshooting
 
@@ -46,3 +48,4 @@ All MCP tool handlers run on the **core emulator thread**. This is single-thread
 3. **Connection refused:** The server only binds to localhost. Remote connections are not supported.
 4. **Tools returning errors about no system:** Most tools require a game to be running. Use `boot_game()` first, or `get_status()` to check current state.
 5. **Timeout on tool calls:** Some operations (like `dump_ram`) may take longer. The emulator pauses during tool execution to ensure consistent state.
+6. **Session errors (400):** Ensure you include the `MCP-Session-Id` header from the initialize response on all subsequent requests.

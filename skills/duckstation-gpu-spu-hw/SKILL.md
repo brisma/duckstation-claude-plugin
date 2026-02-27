@@ -4,15 +4,18 @@ description: "DuckStation GPU, SPU, and hardware inspection tools: VRAM access, 
 
 # DuckStation GPU, SPU & Hardware Tools
 
-## GPU State (5 tools)
+## GPU State
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `get_gpu_state()` | -- | Raw GPUSTAT register, display resolution, interlace mode, PAL/NTSC, resolution scale |
-| `get_gpu_draw_state()` | -- | Texture page, semi-transparency mode, dithering, draw area, mask bit settings |
-| `get_gpu_crtc_state()` | -- | CRTC video timing: beam position, display rects, scanline counts |
-| `get_gpu_stats()` | -- | Display output metrics: rendered resolution, refresh rate, aspect ratio, internal scale |
-| `reset_gpu_stats()` | -- | Reset accumulated frame statistics |
+| `get_gpu_state(aspect?)` | aspect: registers\|draw\|stats\|crtc\|all | Read GPU state by aspect |
+
+**Aspects:**
+- `registers` (default) -- GPUSTAT, display resolution, interlace mode, PAL/NTSC, resolution scale
+- `draw` -- texture page, semi-transparency mode, dithering, draw area, mask bit settings
+- `stats` -- rendered resolution, refresh frequencies, aspect ratio, internal scale
+- `crtc` -- beam position, horizontal/vertical timing, display rects, scanline counts
+- `all` -- everything above combined
 
 ## VRAM Access (3 tools)
 
@@ -26,56 +29,68 @@ description: "DuckStation GPU, SPU, and hardware inspection tools: VRAM access, 
 
 **Coordinates:** x and y are in VRAM pixel coordinates. The framebuffer is typically at (0,0) and (0,240) for double-buffering, with textures elsewhere.
 
-## VRAM Watchpoints (4 tools)
+## VRAM Watchpoints
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `watch_vram_write(x, y, width, height)` | -- | Pause execution when GPU writes to this VRAM region |
-| `list_vram_watches()` | -- | List all active VRAM watchpoints |
-| `remove_vram_watch(id)` | -- | Remove watchpoint by ID |
-| `get_vram_watch_last_hit()` | -- | Get PC, coordinates, and GPR snapshot of last watchpoint hit |
+| `vram_watch(action, ...)` | action: add\|remove\|list\|last_hit | Manage VRAM write watchpoints |
+
+**Action-specific parameters:**
+- `add` -- `x`, `y`, `width`, `height` (VRAM coordinates)
+- `remove` -- `id` (watchpoint ID)
+- `list` -- (no extra params)
+- `last_hit` -- returns PC, VRAM coordinates, full GPR snapshot, and stack context
 
 **Usage:** VRAM watchpoints are the primary way to find which code renders a specific UI element or sprite. Set a watch on the pixel region of interest, then play until it triggers. The returned PC points to the GPU command submission code, and the full GPR snapshot helps trace back through the call chain.
 
-## GPU Recording (3 tools)
+## GPU Recording
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `start_gpu_dump(path?, num_frames?)` | num_frames=1 | Record GPU command trace to file |
-| `stop_gpu_dump()` | -- | Stop GPU command recording |
+| `gpu_dump(action, path?, num_frames?)` | action: start\|stop, num_frames=1 | Control GPU command dump recording |
 | `take_screenshot(path?)` | -- | Capture current display output to file |
 
-## SPU (4 tools)
+## SPU
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `get_spu_state()` | -- | Control/status registers, main volume, CD volume levels |
-| `get_spu_voice_state(voice?)` | optional voice 0-23 | Per-voice state: volume, pitch, ADSR envelope, current address |
-| `get_spu_reverb_state()` | -- | Reverb configuration: 32 registers, work area address, input/output volumes |
+| `get_spu_state(detail?, voice?)` | detail: basic\|voices\|reverb, voice: 0-23 | Read SPU state at various detail levels |
 | `dump_spu_ram(path)` | file path | Dump all 512 KB of SPU RAM to file |
 
-**SPU notes:** The PS1 has 24 hardware voices and 512 KB of dedicated sound RAM. Voices play ADPCM samples from SPU RAM. Use `get_spu_voice_state()` without a voice number to get all 24 at once, or specify a voice index for a single voice.
+**Detail levels:**
+- `basic` (default) -- control/status registers, main volume, CD volume levels
+- `voices` -- per-voice state: volume, pitch, ADSR envelope, current address (all 24 voices, or specify `voice` for a single one)
+- `reverb` -- reverb configuration: 32 registers, work area address, input/output volumes
 
-## Hardware Registers (7 tools)
+**SPU notes:** The PS1 has 24 hardware voices and 512 KB of dedicated sound RAM. Voices play ADPCM samples from SPU RAM.
+
+## Hardware State
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `get_dma_state()` | -- | All 7 DMA channels with control registers, DPCR, DICR |
-| `get_timers_state()` | -- | 3 hardware timers: counter value, target, clock source, mode |
-| `get_interrupt_state()` | -- | IRQ status register, mask register, active interrupt flags |
-| `get_gte_registers()` | -- | All 64 GTE registers (32 data + 32 control) |
-| `set_gte_register(index, value)` | index: 0-63 | Write a single GTE register |
-| `get_mdec_state()` | -- | MDEC decoder status: active, decoding flag, FIFO state, current block |
-| `get_memory_map()` | -- | PS1 memory region layout with base addresses and sizes |
+| `get_hardware_state(subsystem)` | subsystem: dma\|timers\|interrupts\|mdec\|timing_events | Read hardware subsystem state |
+
+**Subsystems:**
+- `dma` -- all 7 DMA channels with control registers, DPCR, DICR
+- `timers` -- 3 hardware timers: counter value, target, clock source, mode
+- `interrupts` -- IRQ status register, mask register, active interrupt flags
+- `mdec` -- MDEC decoder status: active, decoding flag, FIFO state, current block
+- `timing_events` -- all active timing events: GPU, SPU, CDROM, timer scheduled callbacks
 
 **DMA channels:** 0=MDEC in, 1=MDEC out, 2=GPU, 3=CD-ROM, 4=SPU, 5=PIO, 6=OTC (ordering table clear).
 
-**GTE:** The Geometry Transformation Engine is the PS1's vector coprocessor. Registers 0-31 are data (vectors, matrices, colors), 32-63 are control (rotation matrix, translation vector, projection settings). Use for 3D coordinate debugging.
-
-## Timing & Performance (3 tools)
+## GTE (2 tools)
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `get_timing_events()` | -- | All active timing events: GPU, SPU, CDROM, timer scheduled callbacks |
-| `get_latency_stats()` | -- | Frame time, CPU render time, GPU render time, audio buffer level |
+| `get_gte_registers()` | -- | All 64 GTE registers (32 data + 32 control) |
+| `set_gte_register(index, value)` | index: 0-63 | Write a single GTE register |
+
+**GTE:** The Geometry Transformation Engine is the PS1's vector coprocessor. Registers 0-31 are data (vectors, matrices, colors), 32-63 are control (rotation matrix, translation vector, projection settings). Use for 3D coordinate debugging.
+
+## Other (2 tools)
+
+| Tool | Parameters | Description |
+|------|-----------|-------------|
+| `get_memory_map()` | -- | PS1 memory region layout with base addresses and sizes |
 | `get_pgxp_state()` | -- | PGXP sub-pixel precision tracking state (enhanced rendering feature) |
