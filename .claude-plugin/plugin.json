@@ -1,7 +1,7 @@
 {
   "name": "duckstation",
   "description": "DuckStation PS1 emulator MCP integration for Claude Code: runtime debugging, memory inspection, GPU/SPU state, breakpoints, VRAM watches, controller automation, and more. 95 MCP tools for PS1 reverse engineering and testing.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": { "name": "brisma" },
   "homepage": "https://github.com/brisma/duckstation",
   "license": "GPL-3.0"

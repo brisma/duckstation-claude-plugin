@@ -28,10 +28,12 @@ The default port is **2346**.
 
 ## Transport
 
-- **Protocol:** Streamable HTTP (MCP 2025-11-25)
+- **Protocol:** Streamable HTTP (MCP 2025-11-25, also supports 2025-03-26)
 - **Endpoint:** `POST http://localhost:2346/mcp` (JSON-RPC 2.0)
-- **SSE support:** Include `Accept: text/event-stream` header for SSE responses
-- **Session management:** Server returns `MCP-Session-Id` header on initialize; include it in all subsequent requests
+- **SSE support:** `GET /mcp` with `Accept: text/event-stream` opens a server-initiated event stream. Server sends a priming event immediately on connect.
+- **Session management:** Server returns `MCP-Session-Id` header on **all** responses (not just initialize). Include it in all subsequent requests.
+- **Protocol version header:** Server includes `MCP-Protocol-Version` header on all responses after initialization.
+- **Session termination:** `DELETE /mcp` with `MCP-Session-Id` header terminates the session.
 - **Max HTTP body:** 4 MB
 - **Max SSE clients:** 4
 

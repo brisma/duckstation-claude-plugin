@@ -48,8 +48,8 @@ description: "DuckStation system control, CD-ROM, controllers, save states, chea
 | Tool | Parameters | Description |
 |------|-----------|-------------|
 | `list_disc_files(path?, recursive?)` | path="/", recursive=false | List files on the disc filesystem |
-| `read_disc_file(path)` | -- | Read a file from the disc (max 16 MB) |
-| `read_disc_sectors(lba, count?)` | count=1 | Read raw 2352-byte sectors (max 128 sectors) |
+| `read_disc_file(path)` | -- | Read a file from the disc (max 700 MB) |
+| `read_disc_sectors(lba, count?)` | count=1 | Read raw 2352-byte sectors (max 4096 sectors, ~9.4 MB) |
 
 ## Controllers (6 tools)
 
@@ -132,7 +132,7 @@ description: "DuckStation system control, CD-ROM, controllers, save states, chea
 | `remove_shader(index)` | -- | Remove shader by pipeline stage index |
 | `get_shader_options(index)` | -- | Get configurable shader options |
 | `set_shader_option(index, option_name, value)` | -- | Set a shader option value |
-| `take_screenshot(path?)` | -- | Capture current display output to file |
+| `take_screenshot(path?)` | -- | Capture current display output to file. Always returns `{path}` (auto-generated if omitted). |
 
 ## Hotkeys (2 tools)
 

@@ -21,7 +21,7 @@ description: "DuckStation GPU, SPU, and hardware inspection tools: VRAM access, 
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `dump_vram(path, format?)` | format: png\|bin | Dump full 1024x512 VRAM to file |
+| `dump_vram(path?, format?)` | format: png\|bin | Dump full 1024x512 VRAM to file. Path auto-generated if omitted. |
 | `read_vram_region(x, y, width, height, format?)` | format: png\|raw | Read rectangular VRAM region |
 | `write_vram_region(x, y, width, height, input_path, format?)` | format: raw | Write raw pixel data into VRAM region |
 
@@ -48,14 +48,14 @@ description: "DuckStation GPU, SPU, and hardware inspection tools: VRAM access, 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
 | `gpu_dump(action, path?, num_frames?)` | action: start\|stop, num_frames=1 | Control GPU command dump recording |
-| `take_screenshot(path?)` | -- | Capture current display output to file |
+| `take_screenshot(path?)` | -- | Capture current display output to file. Always returns `{path}` (auto-generated if omitted). |
 
 ## SPU
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
 | `get_spu_state(detail?, voice?)` | detail: basic\|voices\|reverb, voice: 0-23 | Read SPU state at various detail levels |
-| `dump_spu_ram(path)` | file path | Dump all 512 KB of SPU RAM to file |
+| `dump_spu_ram(path?)` | optional file path | Dump all 512 KB of SPU RAM to file. Path auto-generated if omitted. |
 
 **Detail levels:**
 - `basic` (default) -- control/status registers, main volume, CD volume levels

@@ -24,7 +24,7 @@ Use this when you know the address of a variable and want to find the code respo
 Use this to identify which code draws a specific UI element, sprite, or texture to VRAM.
 
 1. `pause()` -- pause when the target element is visible on screen
-2. `dump_vram(path, format="png")` -- inspect the full VRAM to identify exact pixel coordinates
+2. `dump_vram(format="png")` -- inspect the full VRAM to identify exact pixel coordinates
 3. `vram_watch(action="add", x=X, y=Y, width=W, height=H)` -- set a VRAM watchpoint on that region
 4. `continue()` -- resume and wait for the next frame to redraw the element
 5. Poll `wait_for_pause()` until the watchpoint triggers

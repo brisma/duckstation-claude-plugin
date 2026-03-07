@@ -72,9 +72,9 @@ When a breakpoint hits, execution pauses automatically. Use `read_registers()` t
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `read_memory(address, size, format?)` | format: hex\|base64 | Read bytes from memory (max 1 MB) |
-| `write_memory(address, data, format?)` | format: hex\|base64 | Write bytes to memory |
-| `dump_ram(path)` | file path | Dump entire 2 MB main RAM to file |
+| `read_memory(address, size, format?, path?)` | format: hex\|base64 | Read bytes from memory (max 2 MB). If `path` given, writes raw bytes to file instead of returning inline. |
+| `write_memory(address, data?, format?, path?)` | format: hex\|base64 | Write bytes to memory (max 2 MB). Provide `data` (inline) or `path` (read from file). |
+| `dump_ram(path?)` | optional file path | Dump entire 2 MB main RAM to file. Path auto-generated if omitted. |
 | `search_memory(pattern, mask?, start?)` | start=0 | Search byte pattern in RAM with optional wildcard mask |
 
 **Address convention:** Use kuseg addresses (0x000xxxxx) or kseg0 (0x800xxxxx) -- both work. The PS1 has 2 MB RAM mirrored at 0x00000000, 0x80000000, and 0xA0000000.
