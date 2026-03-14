@@ -1,6 +1,6 @@
 # DuckStation Claude Code Plugin
 
-Claude Code plugin for [DuckStation](https://github.com/brisma/duckstation) PS1 emulator MCP integration.
+Claude Code plugin for [DuckStation](https://github.com/sadnescity/duckstation) PS1 emulator MCP integration.
 
 Provides MCP server configuration and reference skills for DuckStation's built-in MCP server, enabling runtime debugging, memory inspection, GPU/SPU state analysis, breakpoints, VRAM watchpoints, controller automation, and more -- 148 MCP tools for PS1 reverse engineering and testing.
 
@@ -9,13 +9,13 @@ Provides MCP server configuration and reference skills for DuckStation's built-i
 Install from the Claude Code plugin marketplace:
 
 ```
-/plugin marketplace add brisma/claude-plugins
-/plugin install duckstation@brisma-plugins
+/plugin marketplace add sadnescity/claude-plugins
+/plugin install duckstation@sadnescity-plugins
 ```
 
 ## Prerequisites
 
-- [DuckStation](https://github.com/brisma/duckstation) with MCP server support
+- [DuckStation](https://github.com/sadnescity/duckstation) with MCP server support
 - MCP server enabled in DuckStation settings:
   - Debug menu: `EnableMCPServer = true`
   - Or in `settings.ini`: `[Debug] EnableMCPServer = true`
@@ -39,4 +39,4 @@ Connects Claude Code to DuckStation's built-in MCP server via Streamable HTTP on
 
 ## Upstream
 
-DuckStation with MCP support: <https://github.com/brisma/duckstation>
+DuckStation with MCP support: <https://github.com/sadnescity/duckstation>
