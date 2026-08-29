@@ -2,7 +2,7 @@
 
 Claude Code plugin for [DuckStation](https://github.com/sadnescity/duckstation) PS1 emulator MCP integration.
 
-Provides MCP server configuration and reference skills for DuckStation's built-in MCP server, enabling runtime debugging, memory inspection, GPU/SPU state analysis, breakpoints, VRAM watchpoints, controller automation, and more -- 148 MCP tools for PS1 reverse engineering and testing.
+Provides MCP server configuration and reference skills for DuckStation's built-in MCP server, enabling runtime debugging, memory inspection, GPU/SPU state analysis, breakpoints, VRAM watchpoints, controller automation, and more -- 95 MCP tools for PS1 reverse engineering and testing.
 
 ## Installation
 
