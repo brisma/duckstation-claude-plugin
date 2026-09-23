@@ -6,7 +6,7 @@ description: "DuckStation MCP server setup: enabling the MCP server, Streamable 
 
 ## Overview
 
-DuckStation has a **built-in MCP server** -- no external process or sidecar is needed. The emulator itself serves the MCP protocol over Streamable HTTP (MCP Protocol Revision 2025-11-25).
+DuckStation has a **built-in MCP server** -- no external process or sidecar is needed. The emulator itself serves the MCP protocol over Streamable HTTP (MCP Protocol Revision 2026-07-28, compatible with 2025-11-25 and earlier `initialize`-based clients).
 
 ## Enabling the MCP Server
 
@@ -28,14 +28,13 @@ The default port is **2346**.
 
 ## Transport
 
-- **Protocol:** Streamable HTTP (MCP 2025-11-25, also supports 2025-03-26)
+- **Protocol:** Streamable HTTP. MCP 2026-07-28 (stateless) plus the `initialize`-based revisions 2025-11-25, 2025-06-18 and 2025-03-26 on the same endpoint; the era is chosen per request.
 - **Endpoint:** `POST http://localhost:2346/mcp` (JSON-RPC 2.0)
-- **SSE support:** `GET /mcp` with `Accept: text/event-stream` opens a server-initiated event stream. Server sends a priming event immediately on connect.
-- **Session management:** Server returns `MCP-Session-Id` header on **all** responses (not just initialize). Include it in all subsequent requests.
-- **Protocol version header:** Server includes `MCP-Protocol-Version` header on all responses after initialization.
-- **Session termination:** `DELETE /mcp` with `MCP-Session-Id` header terminates the session.
+- **2026-07-28 requests:** no handshake and no session. Each request carries `_meta["io.modelcontextprotocol/protocolVersion"]` and `clientCapabilities`, plus the `MCP-Protocol-Version` and `Mcp-Method` headers (and `Mcp-Name` for `tools/call`, `resources/read`, `prompts/get`). A missing or mismatched header returns 400. `server/discover` lists supported versions and capabilities. `subscriptions/listen` replaces the GET stream and `resources/subscribe`: the POST response stays open as an SSE stream of `notifications/resources/updated`.
+- **Legacy (`initialize`) clients:** unchanged behaviour. The server returns `MCP-Session-Id`; include it in subsequent requests. `GET /mcp` with `Accept: text/event-stream` opens the server event stream and `DELETE /mcp` ends the session. These apply only to legacy clients.
+- **Errors:** an unknown tool is a JSON-RPC error (-32602), not a tool result with `isError`. An unsupported version returns 400 with the supported list. A non-local `Origin` header is rejected with 403.
 - **Max HTTP body:** 4 MB
-- **Max SSE clients:** 4
+- **Max streams:** 4 per kind (legacy SSE clients, `subscriptions/listen` streams)
 
 The server starts automatically when DuckStation launches (if enabled). It does not require a game to be running -- `get_status` works even with no game loaded and returns `state: "shutdown"`.
 
@@ -50,4 +49,4 @@ All MCP tool handlers run on the **core emulator thread**. This is single-thread
 3. **Connection refused:** The server only binds to localhost. Remote connections are not supported.
 4. **Tools returning errors about no system:** Most tools require a game to be running. Use `boot_game()` first, or `get_status()` to check current state.
 5. **Timeout on tool calls:** Some operations (like `dump_ram`) may take longer. The emulator pauses during tool execution to ensure consistent state.
-6. **Session errors (400):** Ensure you include the `MCP-Session-Id` header from the initialize response on all subsequent requests.
+6. **400 errors:** legacy clients must send the `MCP-Session-Id` from the initialize response; 2026-07-28 clients must send matching `MCP-Protocol-Version` / `Mcp-Method` / `Mcp-Name` headers and the `_meta` protocol version.
